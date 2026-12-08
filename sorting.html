@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SortLab - Watch, Hear, Learn Sorting</title>
+<style>
+:root{--bg:#fdf6ee;--card:#fffdf9;--ink:#2b1d3a;--mut:#7a6a8a;--line:#eadfd0;--hd:#6d28d9;--bar:#8b5cf6;--c1:#f59e0b;--c2:#ec4899;--ok:#14b8a6;--box:#f6ecff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#140d22;--card:#1f1533;--ink:#f3e9ff;--mut:#b9a6d6;--line:#3a2a57;--hd:#3b1a6e;--box:#2a1d45}}
+:root[data-theme="dark"]{--bg:#140d22;--card:#1f1533;--ink:#f3e9ff;--mut:#b9a6d6;--line:#3a2a57;--hd:#3b1a6e;--box:#2a1d45}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(120deg,#6d28d9,#db2777);color:#fff;padding:20px 18px;font-size:28px;font-weight:800;text-align:center;letter-spacing:.5px}header small{display:block;font-size:13px;font-weight:400;opacity:.9;letter-spacing:0}
+main{max-width:1000px;margin:0 auto;padding:14px;display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 4px 14px rgba(109,40,217,.12)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+select,input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
+input#arr{width:220px;max-width:100%}
+button{font:inherit;font-weight:700;color:#fff;border:0;border-radius:999px;padding:10px 20px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.go{background:var(--ok)}.nx{background:var(--bar)}.ps{background:#64748b}.rs{background:var(--c2)}.gen{background:var(--bar)}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1.8fr}.grid>section:first-child{order:2}}
+.info{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px;gap:8px;flex-wrap:wrap}
+#bars{height:230px;display:flex;align-items:flex-end;gap:6px;padding-top:20px}
+.b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.b div{width:78%;background:var(--bar);border-radius:999px;transition:height .25s,background .2s}
+.b span{font-size:12px;font-weight:700;margin-bottom:2px}
+.b em{font-style:normal;font-size:11px;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;background:var(--box);border-radius:8px;padding:10px;margin-top:10px}
+.stats b{display:block;font-size:22px}.stats small{color:var(--mut)}
+#msg{margin-top:10px;padding:9px 12px;border-left:4px solid var(--c1);background:var(--box);border-radius:6px;min-height:42px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0}dt{color:var(--mut)}dd{margin:0;font-weight:600}
+h3{margin:0 0 6px;font-size:16px}
+#log{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:5px 10px;border-bottom:1px solid var(--line)}tr.cur{background:var(--box);font-weight:600}
+td:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.vo{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vo input{width:auto}
+</style>
+</head>
+<body>
+<header>SortLab<small>watch it, hear it, learn it</small></header>
+<main>
+<section class="card">
+<div class="row">
+<div><label for="alg">Select Algorithm</label><select id="alg"></select></div>
+<div><label for="arr">Input Array (max 16 numbers)</label><input id="arr" value="5, 2, 9, 1, 5, 6, 3, 8"></div>
+<button class="gen" id="gen">🎲 Shuffle</button>
+<div><label for="spd">Speed</label><select id="spd"><option value="1500">Slow</option><option value="800" selected>Normal</option><option value="300">Fast</option></select></div>
+</div>
+<div class="row" style="margin-top:10px">
+<button class="go" id="start">▶ Play</button><button class="nx" id="next">Step ›</button><button class="ps" id="pause">❚❚ Hold</button><button class="rs" id="reset">↺ Restart</button>
+<div class="vo"><label style="margin:0"><input type="checkbox" id="voice" checked> Voice</label>
+</div>
+</div>
+</section>
+<div class="grid">
+<section class="card">
+<div class="info"><span id="stp">Step 0 / 0</span><span id="cmpTxt"></span></div>
+<div id="bars"></div>
+<div class="legend"><span><i style="background:var(--bar)"></i>Waiting</span><span><i style="background:var(--c1)"></i>First pick</span><span><i style="background:var(--c2)"></i>Second pick</span><span><i style="background:var(--ok)"></i>Moved / Done</span></div>
+<div class="stats"><div><small>Checks</small><b id="sc">0</b></div><div><small>Moves</small><b id="ss">0</b></div><div><small>Timer</small><b id="st">00:00.00</b></div></div>
+<div id="msg" aria-live="polite">Press Play or Step to begin.</div>
+</section>
+<section class="card"><h3 id="an"></h3><div id="ad"></div>
+<dl><dt>Best Case</dt><dd id="tb"></dd><dt>Average Case</dt><dd id="ta"></dd><dt>Worst Case</dt><dd id="tw"></dd><dt>Space</dt><dd id="ts"></dd></dl></section>
+</div>
+<section class="card"><h3>Step-by-Step Process</h3><div id="log"><table id="lt"></table></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+/* ---------- algorithms: each records steps via r(text, compare[], swapped[]) ---------- */
+function insertion(x){const{a,r,C,S}=x;for(let i=1;i<a.length;i++){const k=a[i];let j=i-1;while(j>=0){C();r(`Compare ${a[j]} with key ${k}`,[j,j+1]);if(a[j]>k){a[j+1]=a[j];S();r(`Shift ${a[j]} right`,[],[j+1]);j--}else break}a[j+1]=k;r(`Insert ${k} at position ${j+1}`,[],[j+1])}}
+function bubble(x){const{a,r,C,S}=x,n=a.length;for(let i=0;i<n-1;i++){let sw=0;for(let j=0;j<n-i-1;j++){C();r(`Compare ${a[j]} and ${a[j+1]}`,[j,j+1]);if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];S();sw=1;r(`Swap: ${a[j+1]} is bigger, moved right`,[],[j,j+1])}}if(!sw)break}}
+function merge(x){const{a,r,C,S}=x;(function ms(l,h){if(l>=h)return;const m=(l+h)>>1;ms(l,m);ms(m+1,h);const L=a.slice(l,m+1),R=a.slice(m+1,h+1);let i=0,j=0,k=l;r(`Merge sorted halves [${L}] and [${R}]`);while(i<L.length&&j<R.length){C();r(`Compare ${L[i]} and ${R[j]}`,[l+i,m+1+j]);a[k]=L[i]<=R[j]?L[i++]:R[j++];S();r(`Place ${a[k]} at position ${k}`,[],[k]);k++}while(i<L.length){a[k]=L[i++];S();r(`Copy ${a[k]} to position ${k}`,[],[k]);k++}while(j<R.length){a[k]=R[j++];S();r(`Copy ${a[k]} to position ${k}`,[],[k]);k++}})(0,a.length-1)}
+function quick(x){const{a,r,C,S}=x;(function qs(l,h){if(l>=h)return;const p=a[h];let i=l;r(`Pivot is ${p}`,[h]);for(let j=l;j<h;j++){C();r(`Compare ${a[j]} with pivot ${p}`,[j,h]);if(a[j]<p){if(i!=j){[a[i],a[j]]=[a[j],a[i]];S();r(`Swap ${a[i]} and ${a[j]}`,[],[i,j])}i++}}if(i!=h){[a[i],a[h]]=[a[h],a[i]];S();r(`Put pivot ${p} at position ${i}`,[],[i,h])}qs(l,i-1);qs(i+1,h)})(0,a.length-1)}
+function heap(x){const{a,r,C,S}=x,n=a.length;function sift(n,i){for(;;){let m=i,l=2*i+1,g=l+1;if(l<n){C();r(`Compare child ${a[l]} with parent ${a[m]}`,[l,m]);if(a[l]>a[m])m=l}if(g<n){C();r(`Compare child ${a[g]} with ${a[m]}`,[g,m]);if(a[g]>a[m])m=g}if(m==i)return;[a[i],a[m]]=[a[m],a[i]];S();r(`Swap ${a[i]} and ${a[m]}`,[],[i,m]);i=m}}for(let i=(n>>1)-1;i>=0;i--)sift(n,i);for(let e=n-1;e>0;e--){[a[0],a[e]]=[a[e],a[0]];S();r(`Move max ${a[e]} to the end`,[],[0,e]);sift(e,0)}}
+const ALG={
+insertion:{n:'Insertion Sort',f:insertion,d:'Takes one element at a time and inserts it into its correct place among the sorted ones.',t:['O(n)','O(n²)','O(n²)','O(1)']},
+heap:{n:'Heap Sort',f:heap,d:'Builds a max heap, then repeatedly moves the largest element to the end.',t:['O(n log n)','O(n log n)','O(n log n)','O(1)']},
+merge:{n:'Merge Sort',f:merge,d:'Divides the array into halves, sorts each half, then merges them.',t:['O(n log n)','O(n log n)','O(n log n)','O(n)']},
+quick:{n:'Quick Sort',f:quick,d:'Picks a pivot and partitions smaller values to the left and larger to the right, then repeats.',t:['O(n log n)','O(n log n)','O(n²)','O(log n)']},
+bubble:{n:'Bubble Sort',f:bubble,d:'Repeatedly compares adjacent elements and swaps them if they are in the wrong order.',t:['O(n)','O(n²)','O(n²)','O(1)']}
+};
+Object.entries(ALG).forEach(([k,v])=>$('alg').add(new Option(v.n,k)));
+/* ---------- state ---------- */
+let steps=[],cur=0,timer=null,playing=false,t0=0,elapsed=0,tick=null,run=0,orig=[];
+function parse(){const v=$('arr').value.split(/[\s,]+/).filter(Boolean).map(Number);if(!v.length||v.some(n=>!Number.isInteger(n)||n<0||n>99)||v.length>16)return null;return v}
+function build(){const v=parse();if(!v){$('msg').textContent='Enter 1 to 16 whole numbers (0 to 99), separated by commas.';return false}
+orig=v;const al=ALG[$('alg').value],a=v.slice();steps=[];let c=0,s=0;
+const x={a,C:()=>c++,S:()=>s++,r:(en,cm=[],sw=[])=>steps.push({a:a.slice(),cm,sw,en,c,s})};
+steps.push({a:v.slice(),cm:[],sw:[],en:'Starting array',c:0,s:0});
+al.f(x);steps.push({a:a.slice(),cm:[],sw:[],done:1,en:'Sorting complete. The array is now in ascending order.',c,s});
+cur=0;elapsed=0;info();draw();return true}
+function info(){const al=ALG[$('alg').value];$('an').textContent=al.n;$('ad').textContent=al.d;['tb','ta','tw','ts'].forEach((id,i)=>$(id).textContent=al.t[i])}
+function draw(){const s=steps[cur];if(!s)return;const mx=Math.max(...s.a,1);$('bars').innerHTML=s.a.map((v,i)=>{const col=s.done?'var(--ok)':s.sw.includes(i)?'var(--ok)':s.cm[0]===i?'var(--c1)':s.cm[1]===i?'var(--c2)':'var(--bar)';return`<div class="b"><span>${v}</span><div style="height:${Math.max(v/mx*100,4)*0.8}%;background:${col}"></div><em>${i}</em></div>`}).join('');
+$('stp').textContent=`Move ${cur} of ${steps.length-1}`;$('cmpTxt').textContent=s.cm.length==2?`Comparing ${s.a[s.cm[0]]} and ${s.a[s.cm[1]]}`:'';
+$('sc').textContent=s.c;$('ss').textContent=s.s;const m=s.en;$('msg').textContent=m;
+const st=Math.max(0,cur-30);$('lt').innerHTML=steps.slice(st,cur+1).map((q,i)=>`<tr class="${st+i==cur?'cur':''}"><td>${st+i}</td><td>${q.en}</td><td>${q.a.join(', ')}</td></tr>`).join('');$('log').scrollTop=1e5}
+function clock(){const t=elapsed+(playing?performance.now()-t0:0),m=Math.floor(t/60000),s=((t%60000)/1000).toFixed(2).padStart(5,'0');$('st').textContent=`${String(m).padStart(2,'0')}:${s}`}
+/* ---------- voice ---------- */
+function pick(l){const vs=speechSynthesis.getVoices();return vs.find(v=>v.lang.toLowerCase().startsWith(l))}
+function speak(text,done){if(!('speechSynthesis' in window)){done();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text),l='en',v=pick(l);
+if(v){u.voice=v;u.lang=v.lang}else{u.lang='en-IN'}
+u.rate=$('spd').value<500?1.4:$('spd').value>1000?0.9:1.05;let fin=0;const f=()=>{if(!fin){fin=1;done()}};u.onend=f;u.onerror=f;setTimeout(f,7000);speechSynthesis.speak(u)}
+/* ---------- playback ---------- */
+function say(cb){const s=steps[cur];if($('voice').checked)speak(s.en,cb);else timer=setTimeout(cb,+$('spd').value)}
+function loop(id){if(id!==run||!playing)return;if(cur>=steps.length-1){stop();return}cur++;draw();say(()=>{timer=setTimeout(()=>loop(id),$('voice').checked?200:0)})}
+function stop(){if(playing){elapsed+=performance.now()-t0}playing=false;run++;clearTimeout(timer);clearInterval(tick);if('speechSynthesis' in window)speechSynthesis.cancel();clock()}
+$('start').onclick=()=>{if(playing)return;if(!steps.length||cur>=steps.length-1){if(!build())return}playing=true;t0=performance.now();tick=setInterval(clock,50);const id=++run;say(()=>loop(id))};
+$('pause').onclick=stop;
+$('next').onclick=()=>{stop();if(!steps.length||cur>=steps.length-1){if(!build())return}cur++;draw();if($('voice').checked)speak(steps[cur].en,()=>{})};
+$('reset').onclick=()=>{stop();build()};
+$('gen').onclick=()=>{stop();const n=8;$('arr').value=Array.from({length:n},()=>1+Math.floor(Math.random()*20)).join(', ');build()};
+$('alg').onchange=()=>{stop();build()};$('arr').onchange=()=>{stop();build()};
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+build();
+</script>
+</body>
+</html>
